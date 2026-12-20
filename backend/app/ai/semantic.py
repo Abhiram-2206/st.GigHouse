@@ -38,12 +38,25 @@ class SentenceTransformerScorer:
         if self._model is None:
             with self._lock:
                 if self._model is None:
-                    # Respect offline flag if weights are pre-cached locally.
-                    if os.getenv("HF_HUB_OFFLINE", "0") == "1":
+                    from app.core.config import get_settings
+
+                    settings = get_settings()
+                    if settings.hf_hub_offline == 1 or os.getenv("HF_HUB_OFFLINE", "0") == "1":
                         os.environ["HF_HUB_OFFLINE"] = "1"
+                    # Skip TensorFlow/Keras auto-import — st.GigHouse uses PyTorch only.
+                    os.environ.setdefault("USE_TF", "0")
+                    os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
                     from sentence_transformers import SentenceTransformer
 
-                    self._model = SentenceTransformer(self.model_name)
+                    # Prefer local cache first so requests never stall on Hugging Face checks.
+                    try:
+                        self._model = SentenceTransformer(
+                            self.model_name, local_files_only=True
+                        )
+                    except Exception:
+                        if os.getenv("HF_HUB_OFFLINE", "0") == "1":
+                            raise
+                        self._model = SentenceTransformer(self.model_name)
         return self._model
 
     def _embed(self, text: str) -> np.ndarray:
@@ -56,6 +69,29 @@ class SentenceTransformerScorer:
         arr = np.asarray(vec, dtype=np.float32)
         self._cache[key] = arr
         return arr
+
+    def warm_cache(self, texts: list[str]) -> None:
+        """Batch-encode any uncached texts in one model forward pass."""
+        missing_pairs: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        for raw in texts:
+            clean = raw.strip()
+            if not clean:
+                continue
+            key = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+            if key not in self._cache and key not in seen:
+                seen.add(key)
+                missing_pairs.append((key, clean))
+        if not missing_pairs:
+            return
+        model = self._get_model()
+        vecs = model.encode(
+            [t for _, t in missing_pairs],
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        for (key, _), vec in zip(missing_pairs, vecs, strict=False):
+            self._cache[key] = np.asarray(vec, dtype=np.float32)
 
     def score(self, student_text: str, gig_text: str) -> float:
         s_clean = student_text.strip()

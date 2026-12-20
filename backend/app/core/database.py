@@ -33,7 +33,7 @@ def get_engine():
         database_url = settings.database_url
         hostname = urlparse(database_url).hostname or ""
 
-        connect_args = {}
+        connect_args = {"connect_timeout": 10}
 
         if hostname.endswith("tidbcloud.com"):
             backend_dir = Path(__file__).resolve().parents[2]
@@ -52,6 +52,8 @@ def get_engine():
         _engine = create_engine(
             database_url,
             connect_args=connect_args,
+            pool_size=10,
+            max_overflow=10,
             pool_pre_ping=True,
             pool_recycle=1800,
             future=True,

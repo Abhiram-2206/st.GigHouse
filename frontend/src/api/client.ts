@@ -39,18 +39,31 @@ export async function apiRequest<T>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
       ...options,
       headers,
+      signal: options.signal ?? controller.signal,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError(
+        504,
+        "REQUEST_TIMEOUT",
+        `Request timed out waiting for ${API_BASE}. Please try again.`
+      );
+    }
     throw new ApiError(
       0,
       "NETWORK_ERROR",
       `Cannot connect to backend API at ${API_BASE}. Make sure FastAPI is running on port 8000.`
     );
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 
   if (!res.ok) {

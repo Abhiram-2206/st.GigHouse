@@ -58,7 +58,8 @@ export function NotificationBell() {
     queryFn: () =>
       apiRequest<{ unread_count: number; items: NotificationItem[] }>("/notifications"),
     enabled: Boolean(session),
-    refetchInterval: 15000,
+    staleTime: 15000,
+    refetchInterval: 30000,
     refetchIntervalInBackground: false,
   });
 

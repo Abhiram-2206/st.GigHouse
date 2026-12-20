@@ -281,6 +281,10 @@ class HybridGigMatcher:
     def rank_gigs(
         self, student: StudentMatchInput, gigs: list[GigMatchInput]
     ) -> list[MatchExplanation]:
+        # Batch-encode all uncached profile/gig texts in a single forward pass when supported.
+        warm = getattr(self.semantic_scorer, "warm_cache", None)
+        if callable(warm) and (student.skills or student.bio.strip() or student.projects):
+            warm([_build_student_text(student), *(_build_gig_text(g) for g in gigs)])
         results = [self.score_pair(student, g) for g in gigs]
         results.sort(key=lambda r: (-r.overall_score, r.gig_id))
         return results

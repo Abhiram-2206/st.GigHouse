@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
@@ -13,38 +13,84 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from "@/pages/auth/AuthPages";
-import { StudentDashboard } from "@/pages/student/StudentDashboard";
-import { SkillPassportPage } from "@/pages/student/SkillPassportPage";
-import { FindGigsPage } from "@/pages/student/FindGigsPage";
-import { GigDetailPage } from "@/pages/student/GigDetailPage";
-import { SkillProofsPage } from "@/pages/student/SkillProofsPage";
-import { ApplicationsPage } from "@/pages/student/ApplicationsPage";
-import { EarningsPage } from "@/pages/student/EarningsPage";
-import { EmployerDashboard } from "@/pages/employer/EmployerDashboard";
-import {
-  ApplicantsPage,
-  CreateGigPage,
-  ManageGigsPage,
-} from "@/pages/employer/EmployerGigsPages";
-import { WorkPaymentsPage } from "@/pages/employer/WorkPaymentsPage";
-import { AdminReviewsPage, TrustAuditPage } from "@/pages/admin/AdminPages";
-import {
-  AdminMediatorPage,
-  EmployerProfilePage,
-  MessagingInbox,
-  NotificationsPage,
-} from "@/pages/mediator/MediatorPages";
 import type { Role } from "@/api/types";
 import { Skeleton } from "@/components/ui/primitives";
+
+// Route-level code splitting keeps the initial landing/login bundle fast and lean.
+const StudentDashboard = lazy(() =>
+  import("@/pages/student/StudentDashboard").then((m) => ({ default: m.StudentDashboard }))
+);
+const SkillPassportPage = lazy(() =>
+  import("@/pages/student/SkillPassportPage").then((m) => ({ default: m.SkillPassportPage }))
+);
+const FindGigsPage = lazy(() =>
+  import("@/pages/student/FindGigsPage").then((m) => ({ default: m.FindGigsPage }))
+);
+const GigDetailPage = lazy(() =>
+  import("@/pages/student/GigDetailPage").then((m) => ({ default: m.GigDetailPage }))
+);
+const SkillProofsPage = lazy(() =>
+  import("@/pages/student/SkillProofsPage").then((m) => ({ default: m.SkillProofsPage }))
+);
+const ApplicationsPage = lazy(() =>
+  import("@/pages/student/ApplicationsPage").then((m) => ({ default: m.ApplicationsPage }))
+);
+const EarningsPage = lazy(() =>
+  import("@/pages/student/EarningsPage").then((m) => ({ default: m.EarningsPage }))
+);
+const EmployerDashboard = lazy(() =>
+  import("@/pages/employer/EmployerDashboard").then((m) => ({ default: m.EmployerDashboard }))
+);
+const ApplicantsPage = lazy(() =>
+  import("@/pages/employer/EmployerGigsPages").then((m) => ({ default: m.ApplicantsPage }))
+);
+const CreateGigPage = lazy(() =>
+  import("@/pages/employer/EmployerGigsPages").then((m) => ({ default: m.CreateGigPage }))
+);
+const ManageGigsPage = lazy(() =>
+  import("@/pages/employer/EmployerGigsPages").then((m) => ({ default: m.ManageGigsPage }))
+);
+const WorkPaymentsPage = lazy(() =>
+  import("@/pages/employer/WorkPaymentsPage").then((m) => ({ default: m.WorkPaymentsPage }))
+);
+const AdminReviewsPage = lazy(() =>
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminReviewsPage }))
+);
+const TrustAuditPage = lazy(() =>
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.TrustAuditPage }))
+);
+const AdminMediatorPage = lazy(() =>
+  import("@/pages/mediator/MediatorPages").then((m) => ({ default: m.AdminMediatorPage }))
+);
+const EmployerProfilePage = lazy(() =>
+  import("@/pages/mediator/MediatorPages").then((m) => ({ default: m.EmployerProfilePage }))
+);
+const MessagingInbox = lazy(() =>
+  import("@/pages/mediator/MediatorPages").then((m) => ({ default: m.MessagingInbox }))
+);
+const NotificationsPage = lazy(() =>
+  import("@/pages/mediator/MediatorPages").then((m) => ({ default: m.NotificationsPage }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,
     },
   },
 });
+
+function RouteFallback() {
+  return (
+    <div className="p-6 max-w-5xl mx-auto space-y-4">
+      <Skeleton className="h-10 w-64" />
+      <Skeleton className="h-44 w-full" />
+    </div>
+  );
+}
 
 function ProtectedRoute({
   allowed,
@@ -63,7 +109,11 @@ function ProtectedRoute({
   }
   if (!session) return <Navigate to="/login" replace />;
   if (!allowed.includes(session.role)) return <Navigate to="/access-denied" replace />;
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+    </AppShell>
+  );
 }
 
 export function App() {
