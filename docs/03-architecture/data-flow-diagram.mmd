@@ -1,0 +1,39 @@
+flowchart LR
+    S(["Student"])
+    E(["Employer"])
+    A(["Admin"])
+
+    P1["1. Profile & Skill<br/>Ingestion"]
+    P2["2. Gig Publishing &<br/>Trust Rule Scan"]
+    P3["3. Hybrid AI Matching<br/>(all-MiniLM-L6-v2)"]
+    P4["4. Application &<br/>FSM Assignment"]
+    P5["5. Work, Escrow &<br/>Payment Control"]
+    P6["6. Moderation &<br/>Audit Oversight"]
+
+    D1[("users / student_profiles<br/>skills / projects")]
+    D2[("employers / gigs<br/>gig_required_skills")]
+    D3[("applications /<br/>work_assignments")]
+    D4[("escrow_records / payment_records<br/>earnings_history")]
+    D5[("gig_reports /<br/>audit_logs")]
+
+    S -->|"Passport, skills, proof answers"| P1
+    P1 -->|"Validated records"| D1
+    E -->|"Gig scope, budget (₹), skills"| P2
+    P2 -->|"Active gig + risk indicators"| D2
+    D1 & D2 --> P3
+    P3 -->|"0–100 Fit + missing skills"| S
+    P3 -->|"Ranked applicants"| E
+    S -->|"Guided pitch"| P4
+    E -->|"Shortlist / Assign / Reject"| P4
+    P4 --> D3
+    P4 -->|"Atomic escrow held + payment pending"| D4
+    P4 -->|"Transition log"| D5
+    S -->|"Deliverable submitted"| P5
+    E -->|"Confirm complete + release escrow + mark paid"| P5
+    P5 --> D4
+    P5 -->|"Immutable log"| D5
+    D4 -->|"₹500 milestone & earnings"| S
+    S -->|"Listing report"| P6
+    A -->|"Review status / demo verification"| P6
+    P6 --> D2
+    P6 --> D5

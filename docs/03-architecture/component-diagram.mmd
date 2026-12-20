@@ -1,0 +1,46 @@
+flowchart TB
+    subgraph Client["Frontend SPA"]
+        feClient["API Client + TanStack Query Hooks"]
+    end
+
+    subgraph FastAPI["FastAPI Backend Modular Monolith"]
+        middleware["CORS + Error Handler + Settings (.env)<br/>ActorContext Guard (X-Demo-Role)"]
+
+        subgraph Routers["API Router Layer (app/api/routes/)"]
+            rCore["Students / Employers / Gigs / Dashboards"]
+            rMatch["Matching & Skill-Proof Routes"]
+            rFlow["Applications / Work / Escrow / Payments / Admin"]
+        end
+
+        subgraph Services["Service Layer (app/services/)"]
+            sPassport["Student & Employer Service"]
+            sGig["Gig & Moderation Service"]
+            sApp["Application FSM Service"]
+            sFin["Work, Escrow & Payment Service<br/>(Student Release Blocked: 403)"]
+            sProof["Proof-of-Skill Grading Service"]
+            sAudit["Audit Log Service (Append-Only)"]
+        end
+
+        subgraph Engines["Domain / Intelligence Engines"]
+            eMatch["Hybrid Matching Engine (app/ai/)<br/>• Synonym Normalizer & Skill Coverage (0.40)<br/>• all-MiniLM-L6-v2 Cosine Similarity (0.30)<br/>• Availability Compatibility (0.15)<br/>• Experience Compatibility (0.15)<br/>• Optional TF-IDF Keyword Baseline"]
+            eTrust["Trust & Fraud-Risk Rule Engine (app/trust/)<br/>• Upfront fee / unsafe payment checks<br/>• Unrealistic pay & missing info rules"]
+        end
+
+        subgraph Repos["Repository Layer (app/repositories/)"]
+            repo["SQLAlchemy 2.0 Repositories<br/>(Parameterized Queries Only)"]
+        end
+    end
+
+    db[("MySQL 8.x InnoDB (utf8mb4)")]
+
+    feClient --> middleware
+    middleware --> rCore & rMatch & rFlow
+    rCore --> sPassport & sGig
+    rMatch --> eMatch & sProof
+    rFlow --> sApp & sFin & sGig
+    sGig --> eTrust
+    sApp --> sAudit & eMatch
+    sFin --> sAudit
+    sGig --> sAudit
+    sPassport & sGig & sApp & sFin & sProof & sAudit --> repo
+    repo --> db

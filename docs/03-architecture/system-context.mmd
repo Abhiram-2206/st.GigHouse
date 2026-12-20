@@ -1,0 +1,13 @@
+flowchart TB
+    student["Student<br/>(Beginner / Experienced)<br/>Builds Skill Passport, discovers gigs,<br/>applies, tracks first ₹500"]
+    employer["Employer<br/>(Simulated Demo Business / Club)<br/>Posts gigs, evaluates applicants,<br/>confirms work, updates escrow/payment"]
+    admin["Platform Administrator<br/>(Trust & Safety Moderator)<br/>Reviews flagged listings, verification,<br/>and audit logs"]
+
+    stgighouse["st.GigHouse System<br/>AI-Assisted Student Earning Ecosystem<br/>(Local Hackathon Prototype • Simulated Escrow & Payments)"]
+
+    hf["Hugging Face Model Hub<br/>(One-time initial download only)<br/>sentence-transformers/all-MiniLM-L6-v2"]
+
+    student -->|"Uses web UI (browser)"| stgighouse
+    employer -->|"Uses web UI (browser)"| stgighouse
+    admin -->|"Uses web UI (browser)"| stgighouse
+    stgighouse -.->|"Caches pretrained weights locally<br/>(offline-safe after first download)"| hf

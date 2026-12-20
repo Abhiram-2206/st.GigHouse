@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph Win11["Windows 11 Developer / Demo Machine"]
+        browser["Modern Web Browser<br/>(Chrome / Edge / Playwright Chromium)"]
+
+        subgraph VSCode["Workspace: st.hackathon (OneDrive Folder)"]
+            fe["Vite Dev Server<br/>npm.cmd run dev<br/>localhost:5173"]
+            be["Uvicorn ASGI Server<br/>venv\\Scripts\\python.exe -m uvicorn<br/>localhost:8000"]
+            env["backend/.env (gitignored)<br/>DB creds, CORS origins, model weights"]
+            hfCache["Local HF Model Cache<br/>(HF_HOME outside repo)"]
+        end
+
+        subgraph SysMySQL["Local System Installation (Outside OneDrive)"]
+            mysql["MySQL Server 8.0 Service<br/>C:\\Program Files\\MySQL\\MySQL Server 8.0<br/>InnoDB • utf8mb4 • 127.0.0.1:3306"]
+        end
+    end
+
+    browser -->|"HTTP :5173"| fe
+    browser -->|"REST API :8000/api"| be
+    env -.->|"Configures"| be
+    hfCache -.->|"Offline Weights Load"| be
+    be -->|"PyMySQL TCP 127.0.0.1:3306"| mysql

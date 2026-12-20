@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph Users["Browser Actors"]
+        u["Student / Employer / Admin"]
+    end
+
+    subgraph System["st.GigHouse (Localhost)"]
+        web["Frontend SPA Container<br/>React + TypeScript + Vite<br/>Tailwind CSS + shadcn/ui + Recharts<br/>TanStack Query + RHF + Zod<br/>http://localhost:5173"]
+
+        api["Backend API Container<br/>Python + FastAPI + Pydantic v2<br/>Modular Monolith + In-Process AI Engine<br/>(all-MiniLM-L6-v2 + Trust Rules)<br/>http://localhost:8000/api"]
+
+        mig["Schema Migrations & Seeder<br/>Alembic + seed.py<br/>(CLI Utility)"]
+
+        db[("Database Container<br/>MySQL 8.x (InnoDB, utf8mb4)<br/>17 Relational Tables<br/>Port 3306 • Credentials via .env")]
+    end
+
+    u -->|"HTTPS/HTTP UI"| web
+    web -->|"JSON REST + X-Demo-Role / X-Demo-User-Id<br/>(typed native fetch + TanStack Query)"| api
+    api -->|"SQLAlchemy 2.0 + PyMySQL<br/>Parameterized ACID Transactions"| db
+    mig -->|"DDL Migrations & Demo Seed"| db
