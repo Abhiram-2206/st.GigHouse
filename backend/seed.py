@@ -183,8 +183,17 @@ def seed_database(reset: bool = False) -> None:
     with session_factory() as db:
         if reset:
             _reset_tables(db)
-        elif db.query(User).count() > 0:
-            print("Database already seeded. Use --reset to recreate clean demo state.")
+        elif db.query(User).filter(
+            User.email.in_([
+                "aarav@demo.stgighouse.local",
+                "priya@demo.stgighouse.local",
+                "campusclub@demo.stgighouse.local",
+                "greenleaf@demo.stgighouse.local",
+                "quickearn@demo.stgighouse.local",
+                "admin@demo.stgighouse.local",
+            ])
+        ).first():
+            print("Demo accounts already exist. Skipping seed.")
             return
 
         # 1. Skills
