@@ -1,7 +1,10 @@
+
 """SQLAlchemy 2.0 database engine, session factory, and declarative Base."""
 
 from collections.abc import Generator
 from datetime import UTC, datetime
+from urllib.parse import urlparse
+from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -26,12 +29,34 @@ def get_engine():
     global _engine
     if _engine is None:
         settings = get_settings()
+
+        database_url = settings.database_url
+        hostname = urlparse(database_url).hostname or ""
+
+        connect_args = {}
+
+        if hostname.endswith("tidbcloud.com"):
+            backend_dir = Path(__file__).resolve().parents[2]
+            ca_cert = backend_dir / "certs" / "ca.pem"
+
+            if not ca_cert.is_file():
+                raise FileNotFoundError(
+                    f"TiDB CA certificate not found: {ca_cert}"
+                )
+
+            connect_args["ssl"] = {
+                "ca": str(ca_cert),
+                "check_hostname": True,
+            }
+
         _engine = create_engine(
-            settings.database_url,
+            database_url,
+            connect_args=connect_args,
             pool_pre_ping=True,
             pool_recycle=1800,
             future=True,
         )
+
     return _engine
 
 
