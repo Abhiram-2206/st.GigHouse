@@ -5,7 +5,7 @@ import { apiRequest } from "@/api/client";
 import type { Application, VerificationStatus } from "@/api/types";
 import { useAuth } from "@/context/AuthContext";
 import { formatDate, formatINR } from "@/lib/utils";
-import { Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from "@/components/ui/primitives";
+import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from "@/components/ui/primitives";
 import { ApplicationStatusBadge, VerificationBadge } from "@/components/StatusBadges";
 
 interface EmployerDashboardResponse {
@@ -29,14 +29,25 @@ export function EmployerDashboard() {
   const { session, actorHeaders } = useAuth();
   const empId = session?.profileId;
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["employer-dashboard", empId],
     queryFn: () =>
       apiRequest<EmployerDashboardResponse>(`/dashboard/employer/${empId}`, {}, actorHeaders),
     enabled: Boolean(empId),
   });
 
-  if (isLoading || !data) return <Skeleton className="h-72 w-full" />;
+  if (isLoading) return <Skeleton className="h-72 w-full" />;
+  if (isError || !data) {
+    const detail = error instanceof Error ? error.message : "Unexpected error.";
+    return (
+      <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
+        <span>Failed to load employer dashboard: {detail}</span>
+        <Button size="sm" variant="outline" onClick={() => refetch()}>
+          Retry
+        </Button>
+      </Alert>
+    );
+  }
 
   return (
     <div className="space-y-6">

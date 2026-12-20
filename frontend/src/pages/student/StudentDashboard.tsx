@@ -43,7 +43,7 @@ export function StudentDashboard() {
   const { session } = useAuth();
   const studentId = session?.profileId;
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["student-dashboard", studentId],
     queryFn: () => apiRequest<DashboardResponse>(`/dashboard/student/${studentId}`),
     enabled: Boolean(studentId),
@@ -63,9 +63,10 @@ export function StudentDashboard() {
   }
 
   if (isError || !data) {
+    const detail = error instanceof Error ? error.message : "Unexpected error.";
     return (
-      <Alert variant="destructive" className="flex items-center justify-between">
-        <span>Failed to load student dashboard.</span>
+      <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
+        <span>Failed to load student dashboard: {detail}</span>
         <Button size="sm" variant="outline" onClick={() => refetch()}>
           Retry
         </Button>
