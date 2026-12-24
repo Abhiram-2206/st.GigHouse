@@ -5,7 +5,7 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.routes.marketplace_routes import get_matcher
 from app.core.database import get_db, utcnow
@@ -442,8 +442,19 @@ def get_student_dashboard(
     db: Session = Depends(get_db),
     actor: ActorContext = Depends(get_actor),
 ):
+    from app.models.entities import EscrowRecord as _Escrow, GigRequiredSkill, StudentSkill
+
     require_role(actor, "student", "admin")
-    student = db.get(StudentProfile, student_id)
+    student = (
+        db.query(StudentProfile)
+        .options(
+            joinedload(StudentProfile.user),
+            selectinload(StudentProfile.skills).joinedload(StudentSkill.skill),
+            selectinload(StudentProfile.projects),
+        )
+        .filter(StudentProfile.id == student_id)
+        .first()
+    )
     if student is None:
         raise NotFoundError("Student not found.")
     if actor.role == "student" and actor.user_id != student.user_id:
@@ -463,6 +474,10 @@ def get_student_dashboard(
     gigs = (
         db.query(Gig)
         .join(Employer, Gig.employer_id == Employer.id)
+        .options(
+            joinedload(Gig.employer),
+            selectinload(Gig.required_skills).joinedload(GigRequiredSkill.skill),
+        )
         .filter(
             Gig.status == "active",
             Gig.review_status != "flagged_hidden",
@@ -480,6 +495,14 @@ def get_student_dashboard(
 
     apps = (
         db.query(Application)
+        .options(
+            joinedload(Application.gig).joinedload(Gig.employer),
+            joinedload(Application.student).joinedload(StudentProfile.user),
+            joinedload(Application.project),
+            joinedload(Application.work_assignment)
+            .joinedload(WorkAssignment.escrow_record)
+            .joinedload(_Escrow.payment_record),
+        )
         .filter(Application.student_id == student.id)
         .order_by(Application.applied_at.desc())
         .all()

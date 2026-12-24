@@ -32,6 +32,7 @@ class SentenceTransformerScorer:
     """Primary semantic matcher powered by sentence-transformers/all-MiniLM-L6-v2."""
 
     def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2") -> None:
+        self._requested_model_name = model_name
         self.model_name = model_name
         self._model = None
         self._load_failed = False
@@ -49,9 +50,15 @@ class SentenceTransformerScorer:
                         from app.core.config import get_settings
 
                         settings = get_settings()
-                        if not settings.enable_minilm:
+                        is_render = os.getenv("RENDER", "").strip().lower() == "true"
+                        explicitly_enabled = os.getenv("ENABLE_MINILM", "").strip().lower() in {
+                            "1",
+                            "true",
+                            "yes",
+                        }
+                        if not settings.enable_minilm or (is_render and not explicitly_enabled):
                             logger.info(
-                                "ENABLE_MINILM=false; using lightweight TF-IDF scorer (0 PyTorch RAM)."
+                                "Using lightweight TF-IDF scorer (MiniLM disabled or Render Free default)."
                             )
                             self.model_name = self._fallback.model_name
                             self._load_failed = True
@@ -164,8 +171,8 @@ def get_primary_semantic_scorer(
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
 ) -> SentenceTransformerScorer:
     global _primary_scorer
-    if _primary_scorer is None or _primary_scorer.model_name != model_name:
+    if _primary_scorer is None or _primary_scorer._requested_model_name != model_name:
         with _scorer_lock:
-            if _primary_scorer is None or _primary_scorer.model_name != model_name:
+            if _primary_scorer is None or _primary_scorer._requested_model_name != model_name:
                 _primary_scorer = SentenceTransformerScorer(model_name=model_name)
     return _primary_scorer
