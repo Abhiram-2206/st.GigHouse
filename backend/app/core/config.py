@@ -49,6 +49,8 @@ class Settings(BaseSettings):
         return bool(self.smtp_host and self.smtp_user.strip() and self.smtp_password.strip())
 
     # AI Matching Engine — Sentence Transformers primary semantic model + configurable weights.
+    # Set ENABLE_MINILM=false on low-RAM cloud hosts (e.g. Render Free 512MB) to avoid OOM.
+    enable_minilm: bool = True
     match_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
     match_weight_skill: float = 0.40
     match_weight_semantic: float = 0.30

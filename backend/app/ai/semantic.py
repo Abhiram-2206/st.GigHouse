@@ -49,6 +49,13 @@ class SentenceTransformerScorer:
                         from app.core.config import get_settings
 
                         settings = get_settings()
+                        if not settings.enable_minilm:
+                            logger.info(
+                                "ENABLE_MINILM=false; using lightweight TF-IDF scorer (0 PyTorch RAM)."
+                            )
+                            self.model_name = self._fallback.model_name
+                            self._load_failed = True
+                            return None
                         if settings.hf_hub_offline == 1 or os.getenv("HF_HUB_OFFLINE", "0") == "1":
                             os.environ["HF_HUB_OFFLINE"] = "1"
                         # Skip TensorFlow/Keras auto-import — st.GigHouse uses PyTorch only.

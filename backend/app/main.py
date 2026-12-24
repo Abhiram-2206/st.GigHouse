@@ -62,6 +62,10 @@ def create_app() -> FastAPI:
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(Exception, unhandled_error_handler)
 
+    @app.get("/", tags=["Demo & Health"])
+    def root():
+        return {"status": "ok", "service": settings.app_name, "health": "/api/health"}
+
     app.include_router(auth_routes.router, prefix="/api")
     app.include_router(demo_routes.router, prefix="/api")
     app.include_router(student_routes.router, prefix="/api")
