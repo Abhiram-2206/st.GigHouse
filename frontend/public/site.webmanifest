@@ -1,0 +1,16 @@
+{
+  "name": "st.GigHouse",
+  "short_name": "st.GigHouse",
+  "description": "Turn what you know into what you earn.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#B11226",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
