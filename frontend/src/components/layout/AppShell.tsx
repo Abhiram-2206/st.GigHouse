@@ -17,7 +17,6 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Sun,
   UserCheck,
   Wallet,
@@ -27,6 +26,7 @@ import { apiRequest } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Badge, Button } from "@/components/ui/primitives";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 
@@ -105,23 +105,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <button
             onClick={() => navigate("/")}
-            className="flex items-center gap-2 font-extrabold text-foreground text-lg tracking-tight"
+            className="flex items-center hover:opacity-90 transition-opacity"
           >
-            <span className="h-8 w-8 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span>
-              st.<span className="text-red-600">GigHouse</span>
-            </span>
+            <BrandLogo size="md" />
           </button>
           <Badge variant="default" className="hidden sm:inline-flex capitalize">
             {session.role}
           </Badge>
         </div>
-
-        <Badge variant="warning" className="hidden md:inline-flex">
-          Simulated Escrow & Payments • JWT Protected
-        </Badge>
 
         <div className="flex items-center gap-2">
           <NotificationBell />
@@ -193,9 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
             <aside className="relative z-50 w-64 bg-card p-4 shadow-xl flex flex-col gap-1 border-r border-border">
               <div className="mb-4 flex items-center justify-between">
-                <span className="font-extrabold text-foreground">
-                  st.<span className="text-red-600">GigHouse</span>
-                </span>
+                <BrandLogo size="sm" />
                 <button onClick={() => setMobileOpen(false)}>
                   <X className="h-5 w-5" />
                 </button>

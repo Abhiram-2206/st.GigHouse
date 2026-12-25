@@ -127,15 +127,13 @@ export function WorkPaymentsPage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">Work, Escrow & Payment Management</h1>
         <p className="text-sm text-muted-foreground">
-          Confirm deliverable completion, trigger backend-controlled simulated escrow release, and
-          update payment status.
+          Review approved deliverables, release protected escrow, and track payouts.
         </p>
       </div>
 
       <Alert variant="warning">
-        <strong>Simulated Escrow & Payments:</strong> Transitions are strictly backend-controlled
-        and recorded in immutable audit logs. Students cannot release funds themselves. No real
-        money is processed.
+        <strong>Protected Demo Escrow:</strong> Payments are released only after deliverable
+        approval. No real money is processed in this demo.
       </Alert>
 
       {notice && <Alert variant="success">{notice}</Alert>}

@@ -56,8 +56,7 @@ export function FindGigsPage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">Find Gigs</h1>
         <p className="text-sm text-muted-foreground">
-          Explainable recommendations powered by hybrid matching (`all-MiniLM-L6-v2` + skills +
-          availability + experience).
+          Personalized gig recommendations ranked by your skills, availability, and experience.
         </p>
       </div>
 

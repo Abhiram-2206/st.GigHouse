@@ -75,8 +75,8 @@ export function SkillProofsPage() {
       </div>
 
       <Alert variant="info">
-        All quizzes are <strong>Platform Demo Assessments</strong> (pass threshold: 70%). Answers
-        are graded server-side in MySQL — answer keys are never sent to the browser.
+        Complete a short practical microtask (<strong>70% to pass</strong>) to earn an{" "}
+        <strong>Assessed</strong> badge on your Skill Passport.
       </Alert>
 
       {result && (

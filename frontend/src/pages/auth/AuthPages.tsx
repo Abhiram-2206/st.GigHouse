@@ -7,12 +7,12 @@ import {
   MailCheck,
   Moon,
   ShieldAlert,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import { apiRequest } from "@/api/client";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { BrandLogo, BrandMark } from "@/components/BrandLogo";
 import {
   Alert,
   Badge,
@@ -39,13 +39,8 @@ function AuthShell({
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <header className="h-16 border-b border-border bg-card px-4 sm:px-8 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 font-extrabold text-lg tracking-tight">
-          <span className="h-8 w-8 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <span>
-            st.<span className="text-red-600">GigHouse</span>
-          </span>
+        <Link to="/" className="hover:opacity-90 transition-opacity">
+          <BrandLogo size="md" />
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" aria-label="Toggle theme" onClick={toggleTheme}>
@@ -64,8 +59,8 @@ function AuthShell({
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-border">
           <CardHeader className="text-center pb-4">
-            <div className="mx-auto mb-2 h-11 w-11 rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-sm">
-              <Sparkles className="h-5 w-5" />
+            <div className="mx-auto mb-2 flex items-center justify-center">
+              <BrandMark className="h-12 w-12" />
             </div>
             <CardTitle className="text-2xl">{title}</CardTitle>
             <p className="text-xs text-muted-foreground">{subtitle}</p>
@@ -156,7 +151,7 @@ export function LoginPage() {
 
       <div className="mt-5 pt-4 border-t border-border space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground text-center">
-          Demo Account Quick Fill (uses real JWT login)
+          Quick Demo Sign-In
         </p>
         <div className="grid grid-cols-3 gap-1.5">
           <Button

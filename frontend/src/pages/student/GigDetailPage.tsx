@@ -301,7 +301,7 @@ export function GigDetailPage() {
                 {[
                   { label: "Skill Coverage (40%)", value: gig.match.components.skill_coverage },
                   {
-                    label: "Semantic Relevance — MiniLM (30%)",
+                    label: "Profile Relevance (30%)",
                     value: gig.match.components.semantic_relevance,
                   },
                   {
